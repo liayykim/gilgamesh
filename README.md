@@ -1,6 +1,6 @@
 # Gilgamesh
 
-Gilgamesh is a classroom whiteboard for teaching US History Regents prep.
+Gilgamesh is a classroom whiteboard.
 
 ## What it does
 
