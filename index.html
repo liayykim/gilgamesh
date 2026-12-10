@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gilgamesh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom tool, big and readable for projecting
+   IDEA: a real classroom whiteboard with a marker tray
+   PICTURE: the board itself, filling the screen
+   COLOUR and TYPE: deep schoolhouse blue tray, warm white board, marker colours; Atkinson Hyperlegible
+   LAYOUT: tool tray on top, board below, popovers float */
+:root{--ink:#1d2433;--paper:#fffdf8;--bar:#14315c;--bar2:#21497f;--acc:#f5c400;--bl:#1f5fbf;--mut:#6b6a62}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:#cfcabb;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{background:var(--bar);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;position:relative;z-index:30;box-shadow:0 2px 0 #0b1e3d}
+.brand{font-weight:700;font-size:18px;margin-right:4px}
+.grp{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.bar button{background:var(--bar2);color:#fff;border:0;border-radius:8px;min-height:40px;min-width:40px;padding:0 9px;font-size:15px;cursor:pointer}
+.bar button:hover{background:#2b5a99}
+.bar button.on{background:var(--acc);color:#1d2433;font-weight:700}
+.bar button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sw{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;padding:0 6px}
+.sw input{width:20px;height:20px;accent-color:var(--acc)}
+.chip{width:30px!important;min-width:30px!important;height:30px;min-height:30px!important;padding:0!important;border-radius:50%!important;border:3px solid #fff!important;box-shadow:0 0 0 1px #0004}
+.chip.on{outline:3px solid var(--acc);outline-offset:2px}
+.lb{min-width:40px;text-align:center;font-size:15px}
+.menu{position:relative}
+.drop{position:absolute;top:46px;left:0;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 10px 30px #0005;padding:6px;display:flex;flex-direction:column;min-width:230px;z-index:40}
+.bar .drop button{background:#fff;color:var(--ink);text-align:left;font-size:16px;justify-content:flex-start;width:100%;white-space:nowrap}
+.drop button:hover{background:#eef3fb}
+.menu.right .drop{left:auto;right:0}
+.drop{overflow-y:auto;max-width:calc(100vw - 16px)}
+.menu.open>button::after{display:none!important}
+.menu.right [data-tip]::after,#pdfB[data-tip]::after{left:auto;right:0;transform:none}
+.bar button.pdfb{background:#fff;color:var(--bar);font-weight:700;display:flex;align-items:center;gap:6px}
+.bar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.bar button{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:42px;min-height:42px;position:relative}
+.bar .car{font-size:12px;margin-left:2px}
+.bar .tog:not(.on){background:transparent;color:#ffffffa0;box-shadow:inset 0 0 0 2px #ffffff55}
+.bar .tog:not(.on)::before{content:"";position:absolute;left:9px;right:9px;top:50%;height:3px;background:#ff8a80;transform:rotate(-40deg);border-radius:2px}
+.bar .tog.on{background:#2e7d32}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;font-size:13px;font-weight:400;white-space:nowrap;padding:5px 9px;border-radius:7px;pointer-events:none;z-index:60;box-shadow:0 4px 12px #0004}
+.drop [data-tip]::after,.chip[data-tip]::after{display:none}
+.bar button.pdfb:hover{background:#ffe27a}
+@page{size:landscape;margin:.4in}
+@media print{
+ html,body{height:auto;overflow:visible;background:#fff;display:block}
+ .bar,#pop,#hov,#findBtn,#toast,#netNote,.ov{display:none!important}
+ #wrap{overflow:visible;height:auto}
+ #board{background:#fff!important}
+ .grip,.del,.rs,.cap button{display:none!important}
+ .it.sel,.it-text:hover{outline:none!important}
+ [contenteditable="true"]:empty::before{content:none!important}
+ .cell.ttl{border-color:transparent!important}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<header class="bar">
+  <div class="brand">Gilgamesh</div>
+  <div class="grp" id="tools">
+    <button data-tool="move" class="on" data-tip="Move and select" aria-label="Move and select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button><button data-tool="text" data-tip="Text box" aria-label="Text box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><path d="M8 8.5h8"/><path d="M12 8.5v8"/><path d="M10.5 16.5h3"/></svg></button><button data-tool="pen" data-tip="Pen" aria-label="Pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.98-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg></button><button data-tool="hl" data-tip="Highlighter" aria-label="Highlighter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button><button data-tool="eraser" data-tip="Eraser" aria-label="Eraser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button><button data-tool="arrow" data-tip="Arrow" aria-label="Arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><path d="M9 5h10v10"/></svg></button><button data-tool="line" data-tip="Line" aria-label="Line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/></svg></button><button data-tool="rect" data-tip="Box" aria-label="Box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/></svg></button><button data-tool="oval" data-tip="Oval" aria-label="Oval"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="7"/></svg></button>
+    <div class="menu" hidden><button id="orgBtn" data-tip="Graphic organizers" aria-label="Graphic organizers"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="18" height="7.5" rx="1.5"/></svg><span class="car">▾</span></button><div class="drop" id="orgDrop" hidden></div></div>
+  </div>
+  <div class="grp" id="colors"></div>
+  <div class="grp"><button id="szDn" data-tip="Smaller text" aria-label="Smaller text">A−</button><span class="lb" id="szLb">32</span><button id="szUp" data-tip="Bigger text" aria-label="Bigger text">A+</button></div>
+  <div class="grp"><button id="undoB" data-tip="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="redoB" data-tip="Redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
+  <div class="grp"><button id="zOut" data-tip="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg></button><span class="lb" id="zLb">100%</span><button id="zIn" data-tip="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M11 8v6"/></svg></button></div>
+  <div class="grp">
+    <button id="optAuto" class="tog on" aria-pressed="true" data-tip="Auto-link words: on" aria-label="Auto-link words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+    <button id="optPics" class="tog on" aria-pressed="true" data-tip="Add pictures: on" aria-label="Add pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></button>
+    <button id="wordsBtn" hidden data-tip="Word list" aria-label="Word list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg></button>
+  </div>
+  <button id="pdfB" class="pdfb" data-tip="Save as PDF (links keep working)" aria-label="Save as PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span>PDF</span></button>
+  <div class="menu right"><button id="fileBtn" data-tip="Board menu" aria-label="Board menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button><div class="drop" id="fileDrop" hidden>
+    <button id="picF">Add a picture from my computer</button>
+    <button id="saveF">Save board as a file</button>
+    <button id="openF">Open a saved board file</button>
+    <button id="fsB">Full screen</button>
+    <button id="clearB">Look up all words fresh</button>
+    <button id="newB">New board</button>
+  </div></div>
+</header>
+
+<style>
+#wrap{flex:1;overflow:auto;position:relative;touch-action:none}
+#sizer{position:relative}
+#board{position:absolute;left:0;top:0;width:4000px;height:2600px;transform-origin:0 0;background:var(--paper);background-image:radial-gradient(#d9d3c2 1.3px,transparent 1.4px);background-size:28px 28px}
+#items{position:absolute;inset:0}
+#ink{position:absolute;left:0;top:0;width:4000px;height:2600px;pointer-events:none;overflow:visible}
+#ink .hit{fill:none;stroke:transparent;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;pointer-events:stroke;cursor:move}
+#ink .vis{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#ink polygon.vis{stroke:none}
+#ink g.sel .vis{filter:drop-shadow(0 0 4px #1f5fbf)}
+body.drawing #ink{pointer-events:all;cursor:crosshair}
+body.t-text #wrap{cursor:text}
+body.t-eraser #ink{cursor:cell}
+
+.it{position:absolute}
+.it>.grip,.it>.del{position:absolute;top:-38px;height:38px;display:none;align-items:center;gap:6px;padding:0 12px 6px;border:0;border-radius:9px 9px 0 0;background:var(--bar);color:#fff;font:700 15px/1 "Atkinson Hyperlegible",system-ui,sans-serif;cursor:grab;touch-action:none;user-select:none}
+.grip{left:0}.grip i{display:inline-block;width:12px;height:16px;background:radial-gradient(#fff 1.6px,transparent 1.8px) 0 0/6px 6px}
+.it>.del{right:0;background:#8a1c1c;cursor:pointer}
+.it:hover>.grip,.it.sel>.grip,.it:hover>.del,.it.sel>.del{display:flex}
+.rs{position:absolute;right:-10px;bottom:-10px;width:22px;height:22px;border-radius:5px;background:#fff;border:3px solid var(--bar);cursor:nwse-resize;display:none;touch-action:none}
+.it:hover>.rs,.it.sel>.rs{display:block}
+body.drawing .it>.grip,body.drawing .it>.del,body.drawing .it>.rs{display:none!important}
+.it.sel{outline:2px dashed var(--bl);outline-offset:5px}
+.it-text:hover{outline:1px dashed #b9b3a2;outline-offset:5px}
+.it-text.sel{outline:2px dashed var(--bl)}
+.body{outline:none}
+[contenteditable="true"]:empty::before{content:attr(data-ph);color:#a19d90;pointer-events:none}
+.it-text .body{padding:4px 8px;line-height:1.3;min-height:1.4em;overflow-wrap:break-word}
+.it-shape,.it-org{display:flex;flex-direction:column}
+.it-shape .body{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px 18px;border:4px solid;background:#fff;line-height:1.25;overflow-wrap:break-word;border-radius:12px}
+.it-shape.oval .body{border-radius:50%;padding:18px 28px}
+a.term{color:var(--bl);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;background:#fff3bf;border-radius:4px;padding:0 2px;cursor:pointer}
+a.term:hover{background:#ffe27a}
+
+.it-img .body{background:#fff;padding:8px;border-radius:8px;box-shadow:0 2px 0 #0002,0 6px 18px #0002;cursor:move}
+.it-img img{display:block;width:100%;height:auto;border-radius:4px;user-select:none;-webkit-user-drag:none;background:#f0ede4;min-height:60px}
+.it-img .noimg{display:grid;place-items:center;min-height:120px;background:#f0ede4;border-radius:4px;color:var(--mut);font-size:16px;text-align:center;padding:10px}
+.cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 2px 0;font-size:18px;line-height:1.25}
+.cap a{color:var(--bl);font-weight:700}
+.cap .src{font-size:13px;color:var(--mut)}
+.cap button{margin-left:auto;font:inherit;font-size:13px;color:var(--mut);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px}
+
+.it-org .body{flex:1;display:flex;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:12px;cursor:move}
+.o{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cell{background:#fff;border:2px solid #cbc6b6;border-radius:8px;padding:7px 10px;min-height:2.2em;outline:none;line-height:1.3;cursor:text;overflow-wrap:break-word;position:relative;z-index:1}
+.cell:focus{border-color:var(--bl);box-shadow:0 0 0 3px #1f5fbf33}
+.cell.ttl{border-color:transparent;font-weight:700;font-size:1.15em;text-align:center;min-height:1.5em}
+.cell.ttl:hover{border-color:#e6e2d6}
+.lab{font-weight:700;font-size:.8em;color:#4c4b45}
+.o-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}
+.o-t .ttl{grid-column:1/-1}.o-t .hd{font-weight:700;text-align:center;border-bottom-width:4px;border-bottom-color:var(--ink)}
+.o-t .tall{min-height:6em}
+.vlab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24%;padding:0 6%}
+.vlab .cell{font-weight:700;text-align:center}
+.vz{position:relative;flex:1;min-height:280px}
+.vz svg{position:absolute;inset:0;width:100%;height:100%}
+.vz ellipse{fill:#1f5fbf10;stroke:var(--ink);stroke-width:3;vector-effect:non-scaling-stroke}
+.vz .cell{position:absolute;top:20%;bottom:20%;overflow:auto;background:#ffffffcc}
+.vl{left:5%;width:28%}.vm{left:38%;width:24%;text-align:center}.vr{right:5%;width:28%}
+.tl{display:grid;grid-template-rows:auto 22px auto;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);row-gap:8px;flex:1}
+.tl .cell{margin:0 6px}.tl .yr{font-weight:700;text-align:center}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;background:var(--ink)}
+.rail::after{content:"";position:absolute;left:50%;top:2px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bl);border:3px solid #fff;box-sizing:border-box}
+.ce{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:10px;flex:1}
+.col{display:flex;flex-direction:column;gap:8px}.col .cell{flex:1}
+.ce svg{width:54px;height:100%}.ce path{fill:var(--ink)}
+.o-web{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:1fr 1fr 1fr;grid-template-areas:". n ." "w m e" ". s .";gap:16px;position:relative}
+.o-web svg{position:absolute;inset:0;width:100%;height:100%}
+.o-web path{stroke:var(--ink);stroke-width:3;vector-effect:non-scaling-stroke;fill:none}
+.o-web .n{grid-area:n}.o-web .s{grid-area:s}.o-web .e{grid-area:e}.o-web .w{grid-area:w}
+.o-web .m{grid-area:m;border:4px solid var(--ink);font-weight:700;text-align:center;font-size:1.1em}
+.hp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:1}
+.hp>div{display:flex;flex-direction:column;gap:4px}.hp .cell{flex:1;min-height:3.4em}
+</style>
+<main id="wrap"><div id="sizer"><div id="board"><div id="items"></div><svg id="ink" xmlns="http://www.w3.org/2000/svg"></svg></div></div></main>
+
+<style>
+#pop{position:fixed;z-index:50;width:min(380px,92vw);max-height:70vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 14px 40px #0006;padding:16px;font-size:16px;line-height:1.45}
+#pop h3{margin:0 0 8px;font-size:20px;line-height:1.2}
+#pop img{width:100%;border-radius:8px;margin-bottom:8px;display:block;background:#f0ede4}
+#pop p{margin:0 0 12px}
+#pop .muted{color:var(--mut)}
+#pop .acts{display:flex;flex-wrap:wrap;gap:8px}
+#pop .acts a,#pop .acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:9px;border:2px solid var(--bar);background:#fff;color:var(--bar);font-weight:700;text-decoration:none;cursor:pointer}
+#pop .acts a.main{background:var(--bar);color:#fff}
+#pop .res{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:2px solid #e2ded2;border-radius:10px;padding:8px;margin-bottom:8px;cursor:pointer;font:inherit}
+#pop .res:hover{border-color:var(--bl)}
+#pop .res img{width:64px;height:64px;object-fit:cover;margin:0;flex:none}
+#pop .res .ph{width:64px;height:64px;border-radius:8px;background:#f0ede4;flex:none}
+#pop .res b{display:block}
+#pop .res small{color:var(--mut);display:block;font-size:13px;line-height:1.3}
+ #hov{position:fixed;z-index:55;width:260px;background:#fff;border-radius:12px;box-shadow:0 12px 32px #0005;padding:8px;pointer-events:none;font-size:15px;line-height:1.3}
+#hov img{display:block;width:100%;max-height:240px;object-fit:cover;object-position:top;border-radius:8px;background:#f0ede4}
+#hov b{display:block;margin:8px 4px 2px;font-size:17px}
+#hov small{display:block;margin:0 4px 4px;color:var(--mut)}
+#netNote{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:65;width:min(620px,94vw);background:#fff3bf;color:#1d2433;border:2px solid #e0a400;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:16px;box-shadow:0 8px 24px #0003}
+#netNote button{background:#1d2433;color:#fff;border:0;border-radius:8px;min-height:40px;padding:0 14px;font-weight:700;cursor:pointer}
+#findBtn{position:fixed;z-index:45;background:var(--bar);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;box-shadow:0 6px 18px #0004;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:#1d2433;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px #0005;font-size:16px;max-width:92vw}
+#toast button{background:var(--acc);color:#1d2433;border:0;border-radius:8px;min-height:38px;padding:0 12px;font-weight:700;cursor:pointer}
+.ov{position:fixed;inset:0;background:#0b1e3d99;z-index:70;display:grid;place-items:center;padding:16px}
+.dlg{background:#fff;border-radius:16px;width:min(680px,100%);max-height:88vh;overflow:auto;padding:22px;font-size:16px;line-height:1.45}
+.dlg h2{margin:0 0 6px;font-size:26px}.dlg h3{margin:18px 0 8px;font-size:18px}
+.dlg form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.dlg label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.dlg input[type=text],.dlg input:not([type]){border:2px solid #cbc6b6;border-radius:9px;min-height:44px;padding:0 10px;font-size:16px}
+.dlg .btn{min-height:44px;padding:0 16px;border-radius:9px;border:0;background:var(--bar);color:#fff;font-weight:700;cursor:pointer}
+.dlg .btn.ghost{background:#fff;color:var(--bar);border:2px solid var(--bar)}
+.dlg .btn.red{background:#8a1c1c}
+.dlg ul{list-style:none;padding:0;margin:0}
+#custList li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding:6px 0}
+#custList li span small{color:var(--mut)}
+#custList button{background:none;border:0;color:#8a1c1c;text-decoration:underline;cursor:pointer;min-height:40px}
+#bList{columns:2 220px;font-size:14px;margin-top:8px}
+#bList li{break-inside:avoid;padding:2px 0}
+.dlg .row{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.dlg .sw{padding:0;margin-top:14px}
+@media(max-width:600px){.dlg form{grid-template-columns:1fr}}
+</style>
+<div id="hov" hidden><img alt=""><b></b><small></small></div>
+<div id="netNote" hidden><span>Gilgamesh can’t reach Wikipedia from here, so pictures and previews can’t load. Your links still work. If you’re viewing this inside Claude, download the file and open it in Chrome.</span><button type="button">OK</button></div>
+<div id="pop" hidden></div>
+<button id="findBtn" hidden>Find picture + link</button>
+<div id="toast" hidden><span></span><button hidden></button></div>
+
+<div class="ov" id="wordsOv" hidden><div class="dlg" role="dialog" aria-label="Word list">
+  <h2>Word list</h2>
+  <p>Type any of these words in a text box or organizer, then click away. The words turn into a link, and a picture is added to the board.</p>
+  <form id="addForm">
+    <label class="f">Word or phrase<input id="wPh" required placeholder="Haudenosaunee Confederacy"></label>
+    <label class="f">Wikipedia page (optional)<input id="wTi" placeholder="Page name or link"></label>
+    <button class="btn">Add</button>
+  </form>
+  <h3>Your words</h3>
+  <ul id="custList"></ul>
+  <label class="sw"><input type="checkbox" id="optBuiltin" checked> Use the built-in US History Regents list (<span id="bCount"></span> terms)</label>
+  <details><summary>See the built-in list</summary><ul id="bList"></ul></details>
+  <div class="row"><button class="btn ghost" id="clearCache" type="button">Forget saved lookups</button><button class="btn" id="wordsDone">Done</button></div>
+</div></div>
+
+<div class="ov" id="confOv" hidden><div class="dlg" role="dialog" style="width:min(460px,100%)">
+  <h2 id="confT"></h2><p id="confM"></p>
+  <div class="row"><button class="btn ghost" id="confNo">Cancel</button><button class="btn red" id="confYes"></button></div>
+</div></div>
+
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<input type="file" id="picIn" accept="image/*" multiple hidden>
+
+<script>
+{
+const W=4000,H=2600,NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+const wrap=$('#wrap'),sizer=$('#sizer'),board=$('#board'),layer=$('#items'),svg=$('#ink'),pop=$('#pop'),findBtn=$('#findBtn');
+const KEY='hb-board-v1';
+const LSget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const R=Math.round;
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+const wikiUrl=t=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replace(/ /g,'_'));
+const searchUrl=t=>'https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(t);
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const safeSrc=u=>/^(https:\/\/|data:image\/(png|jpe?g|gif|webp);)/.test(u||'')?u:'';
+const COLORS=['#1d2433','#1f5fbf','#c62828','#2e7d32','#e07b00','#6a3fb5','#f5c400'];
+const SIZES=[18,20,24,28,32,40,48,64,80];
+
+/* Built-in US History and Government Regents terms: phrase|Wikipedia page (page left out when it matches) */
+const BUILT_RAW=`Mayflower Compact
+Magna Carta
+John Locke
+Declaration of Independence|United States Declaration of Independence
+Thomas Paine
+Articles of Confederation
+Northwest Ordinance
+Shays' Rebellion|Shays's Rebellion
+Constitutional Convention|Constitutional Convention (United States)
+Great Compromise|Connecticut Compromise
+Three-Fifths Compromise
+Bill of Rights|United States Bill of Rights
+Federalist Papers|The Federalist Papers
+Anti-Federalists|Anti-Federalism
+Electoral College|United States Electoral College
+George Washington
+John Adams
+Thomas Jefferson
+James Madison
+Alexander Hamilton
+Benjamin Franklin
+Whiskey Rebellion
+Farewell Address|George Washington's Farewell Address
+Alien and Sedition Acts
+Marbury v. Madison
+McCulloch v. Maryland
+Gibbons v. Ogden
+John Marshall
+Louisiana Purchase
+Lewis and Clark|Lewis and Clark Expedition
+Sacagawea
+War of 1812
+Monroe Doctrine
+Erie Canal
+Missouri Compromise
+Andrew Jackson
+Indian Removal Act
+Trail of Tears
+Worcester v. Georgia
+Manifest Destiny
+Mexican-American War|Mexican–American War
+Seneca Falls Convention
+Elizabeth Cady Stanton
+Susan B. Anthony
+Frederick Douglass
+Harriet Tubman
+Sojourner Truth
+Underground Railroad
+Uncle Tom's Cabin
+Harriet Beecher Stowe
+Compromise of 1850
+Fugitive Slave Act|Fugitive Slave Act of 1850
+Kansas-Nebraska Act|Kansas–Nebraska Act
+Dred Scott|Dred Scott v. Sandford
+Abraham Lincoln
+Civil War|American Civil War
+Fort Sumter|Battle of Fort Sumter
+Emancipation Proclamation
+Gettysburg Address
+Battle of Gettysburg
+Ulysses S. Grant
+Robert E. Lee
+Jefferson Davis
+Reconstruction|Reconstruction era
+13th Amendment|Thirteenth Amendment to the United States Constitution
+Thirteenth Amendment|Thirteenth Amendment to the United States Constitution
+14th Amendment|Fourteenth Amendment to the United States Constitution
+Fourteenth Amendment|Fourteenth Amendment to the United States Constitution
+15th Amendment|Fifteenth Amendment to the United States Constitution
+Fifteenth Amendment|Fifteenth Amendment to the United States Constitution
+Freedmen's Bureau
+Black Codes|Black Codes (United States)
+Ku Klux Klan
+Jim Crow|Jim Crow laws
+Plessy v. Ferguson
+Booker T. Washington
+W. E. B. Du Bois
+NAACP
+Homestead Act
+Transcontinental Railroad|First transcontinental railroad
+Dawes Act
+Battle of Little Bighorn|Battle of the Little Bighorn
+Wounded Knee Massacre
+Andrew Carnegie
+John D. Rockefeller
+Standard Oil
+J. P. Morgan
+Sherman Antitrust Act|Sherman Antitrust Act of 1890
+Interstate Commerce Act|Interstate Commerce Act of 1887
+Ellis Island
+Chinese Exclusion Act
+Jacob Riis
+How the Other Half Lives
+Jane Addams
+Hull House
+Samuel Gompers
+American Federation of Labor
+Pullman Strike
+Populist Party|People's Party (United States)
+Muckrakers|Muckraker
+Upton Sinclair
+Ida Tarbell
+Ida B. Wells
+Theodore Roosevelt
+Square Deal
+Pure Food and Drug Act
+Meat Inspection Act
+Progressive Era
+Spanish-American War|Spanish–American War
+Yellow journalism
+Open Door Policy
+Panama Canal
+Roosevelt Corollary
+Woodrow Wilson
+World War I
+Lusitania|RMS Lusitania
+Zimmermann Telegram
+Fourteen Points
+League of Nations
+Treaty of Versailles
+Schenck v. United States
+19th Amendment|Nineteenth Amendment to the United States Constitution
+Nineteenth Amendment|Nineteenth Amendment to the United States Constitution
+Red Scare|First Red Scare
+Harlem Renaissance
+Langston Hughes
+Zora Neale Hurston
+Great Migration|Great Migration (African American)
+Prohibition|Prohibition in the United States
+Scopes Trial
+Henry Ford
+Model T|Ford Model T
+Great Depression
+Stock Market Crash|Wall Street crash of 1929
+Herbert Hoover
+Hooverville
+Dust Bowl
+Franklin D. Roosevelt
+Franklin Roosevelt|Franklin D. Roosevelt
+FDR|Franklin D. Roosevelt
+Eleanor Roosevelt
+New Deal
+Social Security Act
+Fireside chats
+Court-packing plan|Judicial Procedures Reform Bill of 1937
+World War II
+Pearl Harbor|Attack on Pearl Harbor
+Lend-Lease
+Japanese American internment|Internment of Japanese Americans
+Japanese internment|Internment of Japanese Americans
+Korematsu v. United States
+Holocaust|The Holocaust
+D-Day|Normandy landings
+Manhattan Project
+Hiroshima|Atomic bombings of Hiroshima and Nagasaki
+Harry Truman|Harry S. Truman
+Harry S. Truman
+Truman Doctrine
+Marshall Plan
+Cold War
+NATO
+Berlin Airlift|Berlin Blockade
+Korean War
+McCarthyism
+Joseph McCarthy
+Sputnik|Sputnik 1
+Dwight D. Eisenhower
+Brown v. Board of Education
+Brown v. Board|Brown v. Board of Education
+Thurgood Marshall
+Rosa Parks
+Montgomery Bus Boycott
+Martin Luther King Jr.
+Martin Luther King|Martin Luther King Jr.
+Little Rock Nine
+Greensboro sit-ins
+Freedom Riders
+March on Washington|March on Washington for Jobs and Freedom
+Civil Rights Act of 1964
+Voting Rights Act|Voting Rights Act of 1965
+Malcolm X
+Black Panther Party
+John F. Kennedy
+JFK|John F. Kennedy
+Bay of Pigs|Bay of Pigs Invasion
+Cuban Missile Crisis
+Lyndon B. Johnson
+LBJ|Lyndon B. Johnson
+Great Society
+Gulf of Tonkin Resolution
+Vietnam War
+Tet Offensive
+Richard Nixon
+Watergate|Watergate scandal
+War Powers Act|War Powers Resolution
+Roe v. Wade
+Miranda v. Arizona
+Gideon v. Wainwright
+Engel v. Vitale
+Mapp v. Ohio
+Tinker v. Des Moines|Tinker v. Des Moines Independent Community School District
+New York Times v. United States|New York Times Co. v. United States
+United States v. Nixon
+Cesar Chavez
+Betty Friedan
+Equal Rights Amendment
+Title IX
+Stonewall riots
+Americans with Disabilities Act|Americans with Disabilities Act of 1990
+Deaf President Now
+Gallaudet University
+Ronald Reagan
+Fall of the Berlin Wall
+Persian Gulf War|Gulf War
+September 11 attacks
+9/11|September 11 attacks
+Patriot Act
+Barack Obama
+Affordable Care Act`;
+const BUILT=BUILT_RAW.split('\n').map(l=>{const [p,t]=l.split('|');return [p.trim(),(t||p).trim()]});
+
+/* Organizer templates */
+const C=(ph,cls='')=>`<div class="cell ${cls}" contenteditable="true" data-ph="${ph}"></div>`;
+const ORG={
+ tchart:{name:'T-chart',w:640,h:420,html:`<div class="o o-t">${C('Title','ttl')}${C('Side A','hd')}${C('Side B','hd')}${C('Notes','tall')}${C('Notes','tall')}</div>`},
+ venn:{name:'Venn diagram',w:700,h:480,html:`<div class="o o-venn">${C('What are we comparing?','ttl')}<div class="vlab">${C('A')}${C('B')}</div><div class="vz"><svg viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="220" cy="170" rx="210" ry="162"/><ellipse cx="380" cy="170" rx="210" ry="162"/></svg>${C('Only A','vl')}${C('Both','vm')}${C('Only B','vr')}</div></div>`},
+ timeline:{name:'Timeline',w:1000,h:320,html:`<div class="o o-tl">${C('Timeline title','ttl')}<div class="tl">${Array.from({length:5},()=>`${C('Year','yr')}<span class="rail"></span>${C('What happened')}`).join('')}</div></div>`},
+ cause:{name:'Cause and effect',w:780,h:450,html:`<div class="o o-ce">${C('Event','ttl')}<div class="ce"><div class="col"><div class="lab">Causes</div>${C('Cause')}${C('Cause')}${C('Cause')}</div><svg viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 38h30V18l24 32-24 32V62H4z"/></svg><div class="col"><div class="lab">Effects</div>${C('Effect')}${C('Effect')}${C('Effect')}</div></div></div>`},
+ web:{name:'Main idea web',w:780,h:500,html:`<div class="o o-web"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50V12M50 50V88M50 50H14M50 50H86"/></svg>${C('Detail','n')}${C('Detail','w')}${C('Main idea','m')}${C('Detail','e')}${C('Detail','s')}</div>`},
+ happ:{name:'Document sourcing (HAPP)',w:780,h:500,html:`<div class="o o-happ">${C('Document title and date','ttl')}<div class="hp"><div><div class="lab">Historical context</div>${C('What was happening when this was made?')}</div><div><div class="lab">Audience</div>${C('Who was it made for?')}</div><div><div class="lab">Purpose</div>${C('Why was it made?')}</div><div><div class="lab">Point of view</div>${C('Who made it? What did they believe?')}</div></div></div>`}
+};
+
+/* ---------- state ---------- */
+let state={items:[],next:1},tool='move',color=COLORS[0],curSize=32,zoom=1,sel=null,drag=null,editSnap=null;
+let undoS=[],redoS=[];
+let settings=Object.assign({auto:true,pics:true,builtin:true},LSget('hb-settings')||{});
+let custom=LSget('hb-words')||[];
+let cache=LSget('hb-cache')||{};
+let TERMS=new Map(),RX=null;
+const inflight={};
+
+const get=id=>state.items.find(i=>i.id===id);
+const elOf=id=>document.querySelector(`[data-id="${id}"]`);
+function snap(){undoS.push(JSON.stringify(state.items));if(undoS.length>80)undoS.shift();redoS=[]}
+let saveT;
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!LSset(KEY,{v:1,next:state.next,items:state.items}))toast('This board is too big to keep in the browser. Use Board ▾ › Save board as a file.')},400)}
+const saveCache=()=>LSset('hb-cache',cache);
+const saveSettings=()=>LSset('hb-settings',settings);
+
+/* ---------- terms ---------- */
+function rxEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['’]").replace(/ /g,'\\s+')}
+function buildTerms(){
+ TERMS=new Map();
+ if(settings.builtin)BUILT.forEach(([p,t])=>TERMS.set(norm(p),t));
+ custom.forEach(c=>TERMS.set(norm(c.p),c.t||null));
+ const keys=[...TERMS.keys()].sort((a,b)=>b.length-a.length);
+ RX=keys.length?new RegExp('(?<![\\w])('+keys.map(rxEsc).join('|')+')(?![\\w])','gi'):null;
+}
+function makeLink(k,text,title){
+ const a=document.createElement('a');a.className='term';a.dataset.k=k;
+ a.href=title?wikiUrl(title):searchUrl(text);a.target='_blank';a.rel='noopener';
+ a.setAttribute('contenteditable','false');a.textContent=text;return a;
+}
+function linkTerms(root){
+ if(!settings.auto||!RX)return [];
+ const found=[],nodes=[];
+ const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('a')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ while(tw.nextNode())nodes.push(tw.currentNode);
+ for(const n of nodes){
+  const t=n.nodeValue;RX.lastIndex=0;let m,last=0,frag=null;
+  while((m=RX.exec(t))){
+   frag=frag||document.createDocumentFragment();
+   frag.append(t.slice(last,m.index));
+   const k=norm(m[1]),a=makeLink(k,m[1],TERMS.get(k));
+   frag.append(a);found.push(a);last=m.index+m[1].length;
+  }
+  if(frag){frag.append(t.slice(last));n.replaceWith(frag)}
+ }
+ return found;
+}
+
+/* ---------- Wikipedia ---------- */
+const API='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|extracts|info|pageprops&ppprop=disambiguation&inprop=url&exintro=1&explaintext=1&exsentences=2&exlimit=max&piprop=thumbnail&pithumbsize=640&pilimit=max';
+async function wiki(params){
+ const r=await fetch(API+'&'+params);if(!r.ok)throw new Error('net');
+ const j=await r.json();
+ const ps=Object.values((j.query&&j.query.pages)||{}).filter(p=>!('missing' in p)&&!('invalid' in p)&&!(p.pageprops&&'disambiguation' in p.pageprops));
+ ps.sort((a,b)=>(a.index||0)-(b.index||0));
+ return ps.map(p=>({title:p.title,url:safeUrl(p.fullurl)||wikiUrl(p.title),img:safeUrl(p.thumbnail&&p.thumbnail.source),extract:p.extract||''}));
+}
+const byTitle=t=>wiki('titles='+encodeURIComponent(t));
+const bySearch=q=>wiki('generator=search&gsrnamespace=0&gsrlimit=6&gsrsearch='+encodeURIComponent(q));
+const retried=new Set();
+function resolve(k){
+ if(cache[k]&&(cache[k].img||retried.has(k)))return Promise.resolve(cache[k]);
+ if(cache[k]){retried.add(k);delete cache[k]}
+ if(inflight[k])return inflight[k];
+ return inflight[k]=(async()=>{
+  try{const t=TERMS.get(k);let r=[];if(t)r=await byTitle(t);if(!r.length)r=await bySearch(k);
+   if(!r.length)return null;cache[k]=r[0];saveCache();return r[0];}
+  finally{delete inflight[k]}
+ })();
+}
+let netFail=false,netWarned=false;
+const resolveSafe=(k,quiet)=>resolve(k).then(r=>{netFail=false;return r}).catch(()=>{netFail=true;if(!quiet&&!netWarned){netWarned=true;$('#netNote').hidden=false}return null});
+function linksFor(k){return [...layer.querySelectorAll('a.term')].filter(a=>a.dataset.k===k)}
+function applyInfo(k,info){
+ const its=new Set();
+ linksFor(k).forEach(a=>{a.href=info.url;a.title=info.title;const e=a.closest('.it');if(e)its.add(e)});
+ its.forEach(sync);
+}
+const hasImage=title=>state.items.some(i=>i.type==='img'&&i.title===title);
+function autoPic(info,k,nearEl,force){
+ if(!info.img){toast(`Linked to ${info.title}. That Wikipedia page has no picture to add.`);return}
+ if(!force&&hasImage(info.title))return;
+ const p=findSpot(nearEl);snap();
+ addItem({type:'img',x:p.x,y:p.y,w:300,src:info.img,title:info.title,url:info.url,k});
+ toast(`Added a picture: ${info.title}`);saveSoon();
+}
+function processEditable(ed){
+ const itEl=ed.closest('.it');if(!itEl)return;
+ const links=linkTerms(ed);if(!links.length)return;
+ sync(itEl);
+ [...new Set(links.map(a=>a.dataset.k))].forEach(async k=>{
+  const info=await resolveSafe(k);if(!info)return;
+  applyInfo(k,info);if(settings.pics)autoPic(info,k,itEl);
+ });
+}
+function rectOf(e){return{x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
+function viewC(){return{x:(wrap.scrollLeft+wrap.clientWidth/2)/zoom,y:(wrap.scrollTop+wrap.clientHeight/2)/zoom}}
+function findSpot(nearEl,w=300,h=300){
+ const v=viewC();
+ const r=nearEl&&nearEl.isConnected?rectOf(nearEl):{x:v.x-w/2,y:v.y-h/2,w:0,h:0};
+ const others=[...layer.children].map(rectOf);
+ const hit=(x,y)=>others.some(o=>x<o.x+o.w+16&&x+w+16>o.x&&y<o.y+o.h+16&&y+h+16>o.y);
+ for(let c=0;c<4;c++)for(let row=0;row<4;row++){const x=r.x+r.w+40+c*(w+24),y=Math.max(20,r.y+row*(h+24));if(x+w<W&&y+h<H&&!hit(x,y))return{x:R(x),y:R(y)}}
+ for(let c=0;c<5;c++){const x=r.x+c*(w+24),y=r.y+r.h+50;if(x+w<W&&y+h<H&&!hit(x,y))return{x:R(x),y:R(y)}}
+ return{x:R(clamp(r.x+r.w+40,0,W-w)),y:R(clamp(r.y,0,H-h))};
+}
+
+/* ---------- picture loading with a fallback ---------- */
+let picWarned=false;
+function picNote(){if(picWarned)return;picWarned=true;const n=$('#netNote');n.querySelector('span').textContent='Pictures are being blocked here. Links still work. If you opened Gilgamesh inside Claude or another app, download the file and open it in Chrome instead. If you are already in Chrome, your school network may block Wikipedia pictures.';n.hidden=false}
+function loadPic(im,src,onFail){
+ im.onerror=()=>{
+  if(im.dataset.tried){if(onFail)onFail();picNote();return}
+  im.dataset.tried='1';
+  fetch(src,{mode:'cors'}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{im.src=URL.createObjectURL(b)}).catch(()=>{if(onFail)onFail();picNote()});
+ };
+ im.src=src;
+}
+function brokenBox(im){const d=document.createElement('div');d.className='noimg';d.textContent='The picture could not load here.';im.replaceWith(d)}
+
+/* ---------- items ---------- */
+function inkD(pts){
+ if(pts.length<2){const p=pts[0]||[0,0];return `M${p[0]} ${p[1]}l0.1 0`}
+ let d=`M${pts[0][0]} ${pts[0][1]}`;
+ for(let i=1;i<pts.length-1;i++){const[a,b]=pts[i],[c,e]=pts[i+1];d+=`Q${a} ${b} ${(a+c)/2} ${(b+e)/2}`}
+ const l=pts[pts.length-1];return d+`L${l[0]} ${l[1]}`;
+}
+function fillStroke(g,it){
+ const d=it.type==='ink'?inkD(it.pts):`M0 0L${it.x2} ${it.y2}`;
+ const c=esc(it.color);
+ let h=`<path class="hit" d="${d}"/><path class="vis" d="${d}" stroke="${c}" stroke-width="${+it.width||4}"${it.op?` stroke-opacity="${+it.op}"`:''}/>`;
+ if(it.type==='arrow'){
+  const a=Math.atan2(it.y2,it.x2),s=Math.max(18,(+it.width||5)*3.6),f=n=>R(n*10)/10;
+  const p1=[f(it.x2-s*Math.cos(a-0.45)),f(it.y2-s*Math.sin(a-0.45))],p2=[f(it.x2-s*Math.cos(a+0.45)),f(it.y2-s*Math.sin(a+0.45))];
+  h+=`<polygon class="vis" points="${it.x2},${it.y2} ${p1} ${p2}" fill="${c}"/>`;
+ }
+ g.innerHTML=h;
+}
+function build(it){
+ if(it.type==='ink'||it.type==='arrow'||it.type==='line'){
+  const g=document.createElementNS(NS,'g');g.dataset.id=it.id;g.setAttribute('transform',`translate(${it.x} ${it.y})`);fillStroke(g,it);return g;
+ }
+ const d=document.createElement('div');
+ d.className='it it-'+it.type+(it.shape==='oval'?' oval':'');d.dataset.id=it.id;
+ d.style.left=it.x+'px';d.style.top=it.y+'px';d.style.width=it.w+'px';
+ if(it.h&&(it.type==='shape'||it.type==='org'))d.style.minHeight=it.h+'px';
+ d.innerHTML=`<div class="grip" title="Drag to move"><i></i>Move</div><button class="del" type="button" title="Delete">Delete</button><div class="body"></div><div class="rs" title="Drag to resize"></div>`;
+ const b=d.querySelector('.body');
+ if(it.type==='text'||it.type==='shape'){
+  b.contentEditable='true';b.dataset.ph=it.type==='text'?'Type here':'';b.innerHTML=it.html||'';
+  b.style.fontSize=(it.size||32)+'px';
+  if(it.type==='text')b.style.color=it.color;else b.style.borderColor=it.color;
+ }else if(it.type==='org'){
+  b.innerHTML=it.html;b.style.fontSize=(it.size||24)+'px';
+ }else if(it.type==='img'){
+  const src=safeSrc(it.src);
+  b.innerHTML=(src?`<img alt="" draggable="false">`:`<div class="noimg">No picture on this page</div>`)+(it.title?`<div class="cap"><a target="_blank" rel="noopener"></a><span class="src">Wikipedia</span>${it.k?'<button class="other" type="button">Wrong picture?</button>':''}</div>`:'');
+  if(src){const im=b.querySelector('img');im.alt=it.title||'Picture';if(src.startsWith('data:'))im.src=src;else loadPic(im,src,()=>brokenBox(im))}
+  if(it.title){const a=b.querySelector('.cap a');a.textContent=it.title;a.href=safeUrl(it.url)||wikiUrl(it.title)}
+ }
+ if(sel&&sel.id===it.id)d.classList.add('sel');
+ return d;
+}
+function mount(it){const e=build(it);(e instanceof SVGElement?svg:layer).append(e);return e}
+function remount(it){const o=elOf(it.id),n=build(it);if(o)o.replaceWith(n);else mount(it);if(sel&&sel.id===it.id)n.classList.add('sel')}
+function addItem(it){it.id=state.next++;state.items.push(it);mount(it);return it}
+function remove(it){if(!it)return;state.items=state.items.filter(i=>i!==it);const e=elOf(it.id);if(e)e.remove();if(sel===it)sel=null}
+function renderAll(){layer.innerHTML='';svg.innerHTML='';state.items.forEach(mount)}
+function place(it){const e=elOf(it.id);if(!e)return;if(e instanceof SVGElement)e.setAttribute('transform',`translate(${it.x} ${it.y})`);else{e.style.left=it.x+'px';e.style.top=it.y+'px'}}
+function size(it){const e=elOf(it.id);if(!e)return;e.style.width=it.w+'px';if(it.h&&(it.type==='shape'||it.type==='org'))e.style.minHeight=it.h+'px'}
+function sync(itEl){if(!itEl)return;const it=get(+itEl.dataset.id);if(!it||it.type==='img')return;it.html=itEl.querySelector('.body').innerHTML;saveSoon()}
+function select(it){
+ if(sel){const o=elOf(sel.id);if(o)o.classList.remove('sel')}
+ sel=it||null;
+ if(sel){const e=elOf(sel.id);if(e)e.classList.add('sel');if(sel.size)$('#szLb').textContent=sel.size}
+ else $('#szLb').textContent=curSize;
+}
+function bringFront(it){state.items=state.items.filter(i=>i!==it);state.items.push(it);const e=elOf(it.id);if(e)e.parentNode.append(e)}
+function blurEd(){const a=document.activeElement;if(a&&a.isContentEditable)a.blur()}
+function focusBody(it){setTimeout(()=>{const e=elOf(it.id);const b=e&&e.querySelector('[contenteditable="true"]');if(b)b.focus()},0)}
+
+/* ---------- pointer ---------- */
+function pt(e){const r=board.getBoundingClientRect();return{x:(e.clientX-r.left)/zoom,y:(e.clientY-r.top)/zoom}}
+function cap(e){try{wrap.setPointerCapture(e.pointerId)}catch(_){}}
+const MINW={text:80,shape:100,org:360,img:120};
+function startDrag(e,k,it,p,front){
+ if(k!=='pan')snap();
+ if(front&&it)bringFront(it);
+ drag={k,it,sx:p.x,sy:p.y,ox:it&&it.x,oy:it&&it.y,ow:it&&it.w,oh:it&&it.h,cx:e.clientX,cy:e.clientY,sl:wrap.scrollLeft,st:wrap.scrollTop,moved:false};
+ cap(e);e.preventDefault();
+}
+wrap.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ const t=e.target,p=pt(e);
+ if(t.closest('.del,.other'))return;
+ const itEl=t.closest('.it'),gEl=t.closest('g[data-id]');
+ if(itEl&&t.closest('.rs')){const it=get(+itEl.dataset.id);select(it);startDrag(e,'resize',it,p);return}
+ if(itEl&&t.closest('.grip')){const it=get(+itEl.dataset.id);select(it);startDrag(e,'move',it,p,true);return}
+ if(tool==='move'||tool==='text'){
+  if(gEl&&tool==='move'){blurEd();const it=get(+gEl.dataset.id);select(it);startDrag(e,'move',it,p);return}
+  if(itEl){const it=get(+itEl.dataset.id);select(it);if(t.closest('[contenteditable="true"],a,button'))return;blurEd();startDrag(e,'move',it,p,true);return}
+  select(null);blurEd();
+  if(tool==='text'){snap();const it=addItem({type:'text',x:R(clamp(p.x,0,W-200)),y:R(clamp(p.y-24,0,H-60)),w:460,html:'',size:curSize,color});setTool('move');select(it);focusBody(it);e.preventDefault();return}
+  startDrag(e,'pan',null,p);return;
+ }
+ blurEd();select(null);e.preventDefault();
+ if(tool==='eraser'){snap();drag={k:'erase',n:0};cap(e);eraseAt(e);return}
+ if(tool==='pen'||tool==='hl'){snap();const hl=tool==='hl';const it=addItem({type:'ink',x:R(p.x),y:R(p.y),pts:[[0,0]],color:hl&&color==='#1d2433'?'#f5c400':color,width:hl?26:5,op:hl?0.38:0});drag={k:'ink',it};cap(e);return}
+ if(tool==='arrow'||tool==='line'){snap();const it=addItem({type:tool,x:R(p.x),y:R(p.y),x2:0,y2:0,color,width:5});drag={k:'line',it};cap(e);return}
+ if(tool==='rect'||tool==='oval'){snap();const it=addItem({type:'shape',shape:tool,x:R(p.x),y:R(p.y),w:10,h:10,html:'',size:Math.min(curSize,40),color});drag={k:'shape',it,sx:p.x,sy:p.y};cap(e);return}
+});
+function eraseAt(e){
+ for(const [dx,dy] of [[0,0],[9,0],[-9,0],[0,9],[0,-9]]){
+  const el=document.elementFromPoint(e.clientX+dx,e.clientY+dy);
+  const g=el&&el.closest&&el.closest('#ink g[data-id]');
+  if(g){remove(get(+g.dataset.id));drag.n++}
+ }
+}
+wrap.addEventListener('pointermove',e=>{
+ if(!drag)return;const p=pt(e),d=drag,it=d.it;
+ switch(d.k){
+  case 'move':{const dx=p.x-d.sx,dy=p.y-d.sy;if(Math.abs(dx)+Math.abs(dy)>2)d.moved=true;it.x=R(clamp(d.ox+dx,-20,W-40));it.y=R(clamp(d.oy+dy,0,H-40));place(it);break}
+  case 'resize':{d.moved=true;it.w=R(Math.max(MINW[it.type]||100,d.ow+(p.x-d.sx)));if(it.h!=null)it.h=R(Math.max(60,d.oh+(p.y-d.sy)));size(it);break}
+  case 'pan':wrap.scrollLeft=d.sl-(e.clientX-d.cx);wrap.scrollTop=d.st-(e.clientY-d.cy);break;
+  case 'ink':{const q=[R(p.x-it.x),R(p.y-it.y)],l=it.pts[it.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>2.5){it.pts.push(q);fillStroke(elOf(it.id),it)}break}
+  case 'line':it.x2=R(p.x-it.x);it.y2=R(p.y-it.y);fillStroke(elOf(it.id),it);break;
+  case 'shape':it.x=R(Math.min(p.x,d.sx));it.y=R(Math.min(p.y,d.sy));it.w=R(Math.abs(p.x-d.sx));it.h=R(Math.abs(p.y-d.sy));place(it);size(it);break;
+  case 'erase':eraseAt(e);break;
+ }
+});
+function endDrag(){
+ if(!drag)return;const d=drag;drag=null;
+ if((d.k==='move'||d.k==='resize')&&!d.moved)undoS.pop();
+ if(d.k==='erase'&&!d.n)undoS.pop();
+ if(d.k==='line'&&Math.hypot(d.it.x2,d.it.y2)<8){remove(d.it);undoS.pop()}
+ if(d.k==='shape'){const it=d.it;if(it.w<30||it.h<30){it.w=280;it.h=150;place(it);size(it)}setTool('move');select(it);focusBody(it)}
+ saveSoon();
+}
+wrap.addEventListener('pointerup',endDrag);
+wrap.addEventListener('pointercancel',endDrag);
+wrap.addEventListener('dblclick',e=>{
+ if(tool!=='move'||e.target.closest('.it,g[data-id]'))return;
+ const p=pt(e);snap();const it=addItem({type:'text',x:R(p.x),y:R(p.y-24),w:460,html:'',size:curSize,color});select(it);focusBody(it);
+});
+wrap.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();const r=wrap.getBoundingClientRect();setZoom(zoom*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+
+/* clicks inside the board */
+layer.addEventListener('click',e=>{
+ const del=e.target.closest('.del');
+ if(del){const it=get(+del.closest('.it').dataset.id);snap();remove(it);saveSoon();return}
+ const oth=e.target.closest('.other');
+ if(oth){const it=get(+oth.closest('.it').dataset.id);showChooser(it.k,it.k,oth.getBoundingClientRect());return}
+ const a=e.target.closest('a.term');
+ if(a){e.preventDefault();showPop(a)}
+});
+layer.addEventListener('focusin',e=>{if(e.target.isContentEditable&&editSnap==null)editSnap=JSON.stringify(state.items)});
+layer.addEventListener('focusout',e=>{
+ const ed=e.target;if(!ed.isContentEditable)return;
+ const itEl=ed.closest('.it');if(!itEl)return;
+ processEditable(ed);sync(itEl);
+ const it=get(+itEl.dataset.id);
+ if(it&&it.type==='text'&&!ed.textContent.trim()&&!ed.querySelector('img'))remove(it);
+ if(editSnap!=null&&JSON.stringify(state.items)!==editSnap){undoS.push(editSnap);redoS=[]}
+ editSnap=null;saveSoon();
+});
+layer.addEventListener('input',e=>sync(e.target.closest('.it')));
+layer.addEventListener('paste',e=>{
+ if(!e.target.closest('[contenteditable="true"]'))return;
+ const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(f=>f.type.startsWith('image/'));
+ e.preventDefault();
+ if(f){addImageFile(f,findSpot(e.target.closest('.it'),320,260));return}
+ document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));
+});
+document.addEventListener('paste',e=>{
+ if(e.target.closest&&e.target.closest('[contenteditable="true"],input'))return;
+ const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(f=>f.type.startsWith('image/'));
+ if(f)addImageFile(f,findSpot(null,320,260));
+});
+wrap.addEventListener('dragover',e=>e.preventDefault());
+wrap.addEventListener('drop',e=>{
+ e.preventDefault();const p=pt(e);
+ [...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')).forEach((f,i)=>addImageFile(f,{x:R(p.x+i*30),y:R(p.y+i*30)}));
+});
+function addImageFile(f,pos){
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{
+  const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=R(im.width*s);c.height=R(im.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);snap();
+  addItem({type:'img',x:R(pos.x),y:R(pos.y),w:320,src:c.toDataURL('image/jpeg',0.85),title:'',url:''});saveSoon();
+ };
+ im.onerror=()=>toast("That picture couldn't be opened.");
+ im.src=url;
+}
+
+/* ---------- popover ---------- */
+let popFor=null;
+function openPop(rect,html){
+ pop.innerHTML=html;pop.hidden=false;
+ const w=pop.offsetWidth;
+ pop.style.left=clamp(rect.left,8,innerWidth-w-8)+'px';
+ const below=rect.bottom+8,h=pop.offsetHeight;
+ pop.style.top=(below+h<innerHeight-8?below:Math.max(8,rect.top-h-8))+'px';
+}
+function hidePop(){pop.hidden=true;popFor=null}
+async function showPop(a){
+ popFor=a;const k=a.dataset.k,text=a.textContent,rect=a.getBoundingClientRect();
+ openPop(rect,`<p class="muted">Looking up “${esc(text)}”…</p>`);
+ const info=await resolveSafe(k);if(popFor!==a)return;
+ if(!info){openPop(rect,`<h3>${esc(text)}</h3><p class="muted">${netFail?'The preview could not load, but the link still works.':'Wikipedia has no page with exactly this name. The link opens a Wikipedia search.'}</p><div class="acts"><a class="main" href="${esc(safeUrl(a.href)||searchUrl(text))}" target="_blank" rel="noopener">Open on Wikipedia</a><button data-a="choose">Pick a page</button><button data-a="unlink">Remove link</button></div>`);wirePop(a,k,null,rect);return}
+ const img=safeUrl(info.img);
+ openPop(rect,`${img?`<img alt="${esc(info.title)}" class="pimg">`:''}<h3>${esc(info.title)}</h3><p>${esc(info.extract)}</p>
+ <div class="acts"><a class="main" href="${esc(info.url)}" target="_blank" rel="noopener">Open the full page</a>${img?'<button data-a="pic">Add picture</button>':''}<button data-a="choose">Wrong match?</button><button data-a="unlink">Remove link</button></div>`);
+ {const pi=pop.querySelector('.pimg');if(pi)loadPic(pi,img,()=>pi.remove())}
+ wirePop(a,k,info,rect);
+}
+function wirePop(a,k,info,rect){
+ pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+  const act=b.dataset.a;
+  if(act==='pic'){autoPic(info,k,a.closest('.it'),true);hidePop()}
+  if(act==='choose')showChooser(k,a.textContent,rect);
+  if(act==='unlink'){const itEl=a.closest('.it');snap();a.replaceWith(document.createTextNode(a.textContent));sync(itEl);hidePop()}
+ });
+}
+async function showChooser(k,q,rect){
+ const tok={};popFor=tok;
+ openPop(rect,`<p class="muted">Searching Wikipedia for “${esc(q)}”…</p>`);
+ let res=[];try{res=await bySearch(q)}catch(_){}
+ if(popFor!==tok)return;
+ if(!res.length){openPop(rect,`<p>Nothing found for “${esc(q)}”. Try selecting different words.</p>`);return}
+ openPop(rect,`<h3>Pick the right page</h3>`+res.map((r,i)=>`<button class="res" data-i="${i}">${r.img?`<img alt="" src="${esc(r.img)}">`:'<span class="ph"></span>'}<span><b>${esc(r.title)}</b><small>${esc(r.extract.slice(0,120))}${r.extract.length>120?'…':''}</small></span></button>`).join(''));
+ pop.querySelectorAll('.res').forEach(b=>b.onclick=()=>pick(k,res[+b.dataset.i]));
+}
+function pick(k,info){
+ snap();cache[k]=info;saveCache();applyInfo(k,info);
+ const imgs=state.items.filter(i=>i.type==='img'&&i.k===k);
+ if(imgs.length)imgs.forEach(i=>{Object.assign(i,{src:info.img,title:info.title,url:info.url});remount(i)});
+ else if(settings.pics){const a=linksFor(k)[0];autoPic(info,k,a&&a.closest('.it'),true)}
+ hidePop();saveSoon();toast(`Now linked to ${info.title}`);
+}
+document.addEventListener('pointerdown',e=>{
+ if(!pop.hidden&&!e.target.closest('#pop,a.term,.other'))hidePop();
+ if(!e.target.closest('.menu'))closeMenus();
+});
+
+/* ---------- hover preview ---------- */
+const hov=$('#hov');let hovA=null,hovT;
+function hideHov(){hov.hidden=true;hovA=null;clearTimeout(hovT)}
+layer.addEventListener('mouseover',e=>{
+ const a=e.target.closest('a.term');if(!a||a===hovA)return;
+ hideHov();hovA=a;
+ hovT=setTimeout(async()=>{
+  const info=await resolveSafe(a.dataset.k,true);
+  if(hovA!==a||!info||!info.img||!pop.hidden)return;
+  const im=hov.querySelector('img');im.removeAttribute('data-tried');im.alt=info.title;loadPic(im,info.img,hideHov);
+  hov.querySelector('b').textContent=info.title;
+  const first=(info.extract||'').split(/(?<=\.)\s/)[0];
+  hov.querySelector('small').textContent=first.length>140?first.slice(0,137)+'…':first;
+  hov.hidden=false;
+  const r=a.getBoundingClientRect(),h=hov.offsetHeight||320;
+  hov.style.left=clamp(r.left,8,innerWidth-268)+'px';
+  hov.style.top=(r.bottom+10+h<innerHeight?r.bottom+10:Math.max(8,r.top-h-10))+'px';
+ },250);
+});
+layer.addEventListener('mouseout',e=>{const a=e.target.closest('a.term');if(a&&!a.contains(e.relatedTarget))hideHov()});
+wrap.addEventListener('pointerdown',hideHov,true);
+wrap.addEventListener('scroll',hideHov);
+$('#netNote button').onclick=()=>$('#netNote').hidden=true;
+
+/* ---------- selection lookup ---------- */
+let selT;
+function edOf(node){const el=node&&(node.nodeType===1?node:node.parentElement);return el&&el.closest('#items [contenteditable="true"]')}
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{
+ const s=getSelection();
+ if(!s.rangeCount||s.isCollapsed){findBtn.hidden=true;return}
+ const ed=edOf(s.anchorNode),txt=s.toString().trim(),rg=s.getRangeAt(0);
+ if(!ed||ed!==edOf(s.focusNode)||txt.length<2||txt.length>80||rg.cloneContents().querySelector('a')){findBtn.hidden=true;return}
+ const rc=rg.getBoundingClientRect();
+ findBtn.hidden=false;
+ findBtn.style.left=clamp(rc.left,8,innerWidth-findBtn.offsetWidth-8)+'px';
+ findBtn.style.top=(rc.bottom+10+50<innerHeight?rc.bottom+10:rc.top-54)+'px';
+},150)});
+findBtn.addEventListener('mousedown',e=>e.preventDefault());
+findBtn.addEventListener('click',()=>{
+ const s=getSelection();if(!s.rangeCount)return;
+ const raw=s.toString(),txt=raw.replace(/\s+/g,' ').trim();if(!txt)return;
+ const rg=s.getRangeAt(0),itEl=edOf(s.anchorNode).closest('.it'),k=norm(txt);
+ snap();
+ const a=makeLink(k,txt,TERMS.get(k)||null);
+ rg.deleteContents();
+ const lead=raw.match(/^\s*/)[0],trail=raw.match(/\s*$/)[0];
+ const frag=document.createDocumentFragment();
+ if(lead)frag.append(lead);frag.append(a);if(trail)frag.append(trail);
+ rg.insertNode(frag);s.removeAllRanges();findBtn.hidden=true;sync(itEl);
+ toast(`Looking up “${txt}”…`);
+ resolveSafe(k).then(info=>{
+  if(!info){if(!netFail)toast(`Wikipedia has no exact page for “${txt}”. Click the link to search.`);return}
+  applyInfo(k,info);if(settings.pics)autoPic(info,k,itEl,true);
+  
+ });
+});
+
+/* ---------- toolbar ---------- */
+const DRAW=['pen','hl','eraser','arrow','line','rect','oval'];
+function setTool(t){
+ tool=t;document.querySelectorAll('#tools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
+ document.body.classList.toggle('drawing',DRAW.includes(t));
+ document.body.className=document.body.className.replace(/\bt-\w+/g,'').trim()+' t-'+t;
+ if(DRAW.includes(t)){blurEd();select(null)}
+}
+document.querySelector('.bar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+document.querySelectorAll('#tools [data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('#colors').innerHTML=COLORS.map(c=>`<button class="chip${c===color?' on':''}" data-c="${c}" style="background:${c}" title="Colour"></button>`).join('');
+$('#colors').addEventListener('click',e=>{
+ const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;color=c;
+ document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));
+ const s=getSelection(),ed=s.rangeCount&&edOf(s.anchorNode);
+ if(ed&&!s.isCollapsed){document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,c);sync(ed.closest('.it'));return}
+ if(sel&&sel.type!=='img'&&sel.type!=='org'){snap();sel.color=c;remount(sel);saveSoon()}
+});
+function stepSize(dir){
+ if(sel&&sel.size){const i=SIZES.indexOf(sel.size);snap();sel.size=SIZES[clamp((i<0?4:i)+dir,0,SIZES.length-1)];remount(sel);$('#szLb').textContent=sel.size;saveSoon();return}
+ const i=SIZES.indexOf(curSize);curSize=SIZES[clamp((i<0?4:i)+dir,0,SIZES.length-1)];$('#szLb').textContent=curSize;
+}
+$('#szDn').onclick=()=>stepSize(-1);$('#szUp').onclick=()=>stepSize(1);
+function undo(){blurEd();if(!undoS.length)return;redoS.push(JSON.stringify(state.items));state.items=JSON.parse(undoS.pop());sel=null;renderAll();saveSoon()}
+function redo(){blurEd();if(!redoS.length)return;undoS.push(JSON.stringify(state.items));state.items=JSON.parse(redoS.pop());sel=null;renderAll();saveSoon()}
+$('#undoB').onclick=undo;$('#redoB').onclick=redo;
+function setZoom(z,vx,vy){
+ const old=zoom;zoom=clamp(R(z*100)/100,0.3,2);
+ vx=vx??wrap.clientWidth/2;vy=vy??wrap.clientHeight/2;
+ const bx=(wrap.scrollLeft+vx)/old,by=(wrap.scrollTop+vy)/old;
+ board.style.transform=`scale(${zoom})`;sizer.style.width=W*zoom+'px';sizer.style.height=H*zoom+'px';
+ wrap.scrollLeft=bx*zoom-vx;wrap.scrollTop=by*zoom-vy;$('#zLb').textContent=R(zoom*100)+'%';
+}
+$('#zIn').onclick=()=>setZoom(zoom*1.15);$('#zOut').onclick=()=>setZoom(zoom/1.15);
+function closeMenus(){document.querySelectorAll('.drop').forEach(d=>{d.hidden=true;d.parentElement.classList.remove('open')})}
+/* keep an open menu fully on screen: line it up with its button, then nudge it inside the window edges */
+function placeDrop(d){
+ const r=d.parentElement.querySelector('button').getBoundingClientRect(),m=8;
+ Object.assign(d.style,{position:'fixed',right:'auto',left:'0px',top:'0px',maxHeight:''});
+ const w=d.offsetWidth;
+ const left=d.parentElement.classList.contains('right')?r.right-w:r.left;
+ d.style.left=clamp(left,m,Math.max(m,innerWidth-w-m))+'px';
+ const below=innerHeight-r.bottom-6-m,above=r.top-6-m,h=d.scrollHeight;
+ if(h<=below||below>=above){d.style.top=(r.bottom+6)+'px';d.style.maxHeight=below+'px'}
+ else{const hh=Math.min(h,above);d.style.top=(r.top-6-hh)+'px';d.style.maxHeight=above+'px'}
+}
+function toggleMenu(id){const d=$(id),was=d.hidden;closeMenus();if(was){d.hidden=false;d.parentElement.classList.add('open');placeDrop(d)}}
+addEventListener('resize',()=>document.querySelectorAll('.drop:not([hidden])').forEach(placeDrop));
+$('#orgBtn').onclick=()=>toggleMenu('#orgDrop');$('#fileBtn').onclick=()=>toggleMenu('#fileDrop');
+$('#orgDrop').innerHTML=Object.entries(ORG).map(([k,o])=>`<button data-org="${k}">${o.name}</button>`).join('');
+$('#orgDrop').addEventListener('click',e=>{
+ const b=e.target.closest('[data-org]');if(!b)return;const o=ORG[b.dataset.org],v=viewC();closeMenus();setTool('move');snap();
+ const it=addItem({type:'org',kind:b.dataset.org,x:R(clamp(v.x-o.w/2,0,W-o.w)),y:R(clamp(v.y-o.h/2,40,H-o.h)),w:o.w,h:o.h,size:24,html:o.html});
+ select(it);saveSoon();
+});
+const optAuto=$('#optAuto'),optPics=$('#optPics'),optBuiltin=$('#optBuiltin');
+function showTog(b,on,name){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.dataset.tip=name+(on?': on':': off')}
+showTog(optAuto,settings.auto,'Auto-link words');showTog(optPics,settings.pics,'Add pictures');optBuiltin.checked=settings.builtin;
+optAuto.onclick=()=>{settings.auto=!settings.auto;showTog(optAuto,settings.auto,'Auto-link words');saveSettings();toast(settings.auto?'Auto-link is on.':'Auto-link is off. Words won’t turn into links.')};
+optPics.onclick=()=>{settings.pics=!settings.pics;showTog(optPics,settings.pics,'Add pictures');saveSettings();toast(settings.pics?'Pictures are on.':'Pictures are off. Links will still be made.')};
+optBuiltin.onchange=()=>{settings.builtin=optBuiltin.checked;saveSettings();buildTerms()};
+
+/* save as PDF (Chrome print dialog keeps links clickable) */
+let printSaved=null;
+function contentBox(){
+ let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+ const add=(x,y,w,h)=>{x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x+w);y2=Math.max(y2,y+h)};
+ [...layer.children].forEach(e=>{const r=rectOf(e);add(r.x,r.y,r.w,r.h)});
+ svg.querySelectorAll('g[data-id]').forEach(g=>{const it=get(+g.dataset.id);if(!it)return;try{const b=g.getBBox();add(it.x+b.x-14,it.y+b.y-14,b.width+28,b.height+28)}catch(_){}});
+ if(x1===Infinity)return null;
+ x1=Math.max(0,x1-30);y1=Math.max(0,y1-30);
+ return{x:x1,y:y1,w:Math.min(W,x2+30)-x1,h:Math.min(H,y2+30)-y1};
+}
+function preparePrint(){
+ if(printSaved)return;
+ blurEd();select(null);hideHov();hidePop();
+ const b=contentBox();if(!b)return;
+ const s=Math.min(960/b.w,690/b.h,1.4);
+ printSaved={t:board.style.transform,w:sizer.style.width,h:sizer.style.height,title:document.title};
+ board.style.transform=`scale(${s}) translate(${-b.x}px,${-b.y}px)`;
+ sizer.style.width=b.w*s+'px';sizer.style.height=b.h*s+'px';sizer.style.overflow='hidden';
+ document.title='Gilgamesh board '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).replace(',','');
+}
+function restorePrint(){
+ if(!printSaved)return;
+ board.style.transform=printSaved.t;sizer.style.width=printSaved.w;sizer.style.height=printSaved.h;sizer.style.overflow='';document.title=printSaved.title;printSaved=null;
+}
+addEventListener('beforeprint',preparePrint);addEventListener('afterprint',restorePrint);
+$('#pdfB').onclick=()=>{
+ closeMenus();
+ if(!state.items.length){toast('The board is empty. Add something first.');return}
+ toast('In the print window, set Destination to “Save as PDF”, then press Save.');
+ setTimeout(()=>{preparePrint();try{window.print()}catch(_){toast("Printing isn't available here. Open the file in Chrome.")}setTimeout(restorePrint,500)},350);
+};
+
+/* board menu */
+$('#fsB').onclick=()=>{closeMenus();const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>toast("Full screen isn't available here."))};
+$('#picF').onclick=()=>{closeMenus();$('#picIn').click()};
+$('#picIn').onchange=e=>{[...e.target.files].forEach((f,i)=>{const p=findSpot(null,320,260);addImageFile(f,{x:p.x+i*30,y:p.y+i*30})});e.target.value=''};
+$('#saveF').onclick=()=>{
+ closeMenus();
+ const blob=new Blob([JSON.stringify({app:'history-board',v:1,next:state.next,items:state.items})],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='History board.json';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Board saved to your Downloads folder.');
+};
+$('#openF').onclick=()=>{closeMenus();$('#fileIn').click()};
+$('#fileIn').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());const items=cleanItems(j.items);snap();state.items=items;state.next=Math.max(0,...items.map(i=>i.id))+1;sel=null;renderAll();saveSoon();toast('Board opened.','Undo',undo)}
+ catch(_){toast("That file isn't a saved History board.")}
+};
+$('#newB').onclick=()=>{closeMenus();confirmBox('Start a new board?','This clears everything on the board. You can press Undo right after if you change your mind.','Clear board',()=>{snap();state.items=[];sel=null;renderAll();saveSoon();toast('Board cleared.','Undo',undo)})};
+function cleanHtml(h){
+ const d=new DOMParser().parseFromString('<div>'+String(h||'')+'</div>','text/html');
+ d.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input').forEach(n=>n.remove());
+ d.querySelectorAll('*').forEach(n=>{for(const at of [...n.attributes]){if(/^on/i.test(at.name)||/^\s*javascript:/i.test(at.value))n.removeAttribute(at.name)}});
+ return d.body.firstChild.innerHTML;
+}
+function cleanItems(arr){
+ if(!Array.isArray(arr))throw new Error('bad');
+ const num=v=>Number.isFinite(+v)?+v:0,col=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#1d2433';
+ return arr.filter(i=>i&&['text','shape','org','img','ink','arrow','line'].includes(i.type)).map((i,n)=>{
+  const o={id:num(i.id)||n+1,type:i.type,x:num(i.x),y:num(i.y)};
+  if(i.type==='ink'){o.pts=(Array.isArray(i.pts)?i.pts:[]).map(p=>[num(p[0]),num(p[1])]);o.color=col(i.color);o.width=num(i.width)||4;o.op=num(i.op)}
+  else if(i.type==='arrow'||i.type==='line'){o.x2=num(i.x2);o.y2=num(i.y2);o.color=col(i.color);o.width=num(i.width)||5}
+  else if(i.type==='img'){Object.assign(o,{w:num(i.w)||300,src:safeSrc(i.src),title:String(i.title||''),url:safeUrl(i.url),k:i.k?String(i.k):undefined})}
+  else{Object.assign(o,{w:num(i.w)||300,h:i.h!=null?num(i.h):undefined,html:cleanHtml(i.html),size:num(i.size)||undefined,color:col(i.color)});if(i.type==='shape')o.shape=i.shape==='oval'?'oval':'rect';if(i.type==='org')o.kind=String(i.kind||'')}
+  return o;
+ });
+}
+function confirmBox(t,m,ok,fn){
+ $('#confT').textContent=t;$('#confM').textContent=m;$('#confYes').textContent=ok;$('#confOv').hidden=false;
+ $('#confYes').onclick=()=>{$('#confOv').hidden=true;fn()};$('#confNo').onclick=()=>$('#confOv').hidden=true;
+}
+
+/* word list */
+function parseTitle(v){v=(v||'').trim();const m=v.match(/wikipedia\.org\/wiki\/([^?#]+)/);if(m){try{return decodeURIComponent(m[1]).replace(/_/g,' ')}catch(_){return m[1].replace(/_/g,' ')}}return v}
+function addCustom(p,t){
+ p=p.trim();if(!p)return;const k=norm(p);
+ custom=custom.filter(c=>norm(c.p)!==k);custom.push({p,t:parseTitle(t)});
+ if(t)delete cache[k];
+ LSset('hb-words',custom);saveCache();buildTerms();renderWords();toast(`“${p}” is on your word list.`);
+}
+function renderWords(){
+ $('#custList').innerHTML=custom.length?custom.map((c,i)=>`<li><span>${esc(c.p)}${c.t?` <small>→ ${esc(c.t)}</small>`:''}</span><button data-i="${i}">Remove</button></li>`).join(''):'<li><span class="muted" style="color:var(--mut)">None yet. Add names and events from your own lessons.</span></li>';
+ $('#bCount').textContent=BUILT.length;
+ $('#bList').innerHTML=BUILT.map(([p])=>`<li>${esc(p)}</li>`).join('');
+}
+$('#custList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;custom.splice(+b.dataset.i,1);LSset('hb-words',custom);buildTerms();renderWords()});
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();addCustom($('#wPh').value,$('#wTi').value);$('#wPh').value='';$('#wTi').value='';$('#wPh').focus()});
+$('#wordsBtn').onclick=()=>{renderWords();$('#wordsOv').hidden=false};
+$('#wordsDone').onclick=()=>$('#wordsOv').hidden=true;
+$('#clearB').onclick=()=>{closeMenus();cache={};saveCache();toast('Saved lookups cleared. Words will be looked up fresh.')};
+$('#clearCache').onclick=()=>{cache={};saveCache();toast('Saved lookups cleared. Words will be looked up fresh.')};
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.hidden=true}));
+
+/* toast */
+let toastT;
+function toast(msg,act,fn){
+ const t=$('#toast'),b=t.querySelector('button');t.querySelector('span').textContent=msg;
+ b.hidden=!act;if(act){b.textContent=act;b.onclick=()=>{t.hidden=true;fn()}}
+ t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,act?7000:3500);
+}
+
+/* keyboard */
+document.addEventListener('keydown',e=>{
+ const tgt=e.target,ed=tgt&&tgt.closest&&tgt.closest('[contenteditable="true"],input,textarea');
+ if(e.key==='Escape'){hidePop();closeMenus();document.querySelectorAll('.ov').forEach(o=>o.hidden=true);if(ed&&ed.isContentEditable)ed.blur();select(null);return}
+ if(ed)return;
+ const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+ if(mod&&k==='y'){e.preventDefault();redo();return}
+ if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();snap();remove(sel);saveSoon()}
+});
+
+/* ---------- start ---------- */
+buildTerms();
+setZoom(1);
+setTool('move');
+const saved=LSget(KEY);
+if(saved&&Array.isArray(saved.items)){
+ state.items=saved.items;state.next=Math.max(saved.next||1,...saved.items.map(i=>(i.id||0)+1));renderAll();
+}else{
+ state.items=[];state.next=1;
+ addItem({type:'text',x:80,y:90,w:640,size:36,color:'#1d2433',html:'<b>The Louisiana Purchase</b> (1803): Thomas Jefferson bought this land from France. It doubled the size of the United States. Lewis and Clark explored it.'});
+ addItem({type:'text',x:80,y:470,w:640,size:22,color:'#1f5fbf',html:'Sample board. Type a name like Abraham Lincoln or Brown v. Board of Education in a text box, then click away. To look up other words, select them and press Find picture + link. Board ▾ › New board clears this.'});
+ const go=()=>{const b=layer.querySelector('.it .body');if(b)processEditable(b)};
+ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(go,300));
+}
+}
+</script>
+</body>
+</html>
