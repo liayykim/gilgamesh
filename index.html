@@ -56,7 +56,7 @@ button,input{font:inherit}
 @page{size:landscape;margin:.4in}
 @media print{
  html,body{height:auto;overflow:visible;background:#fff;display:block}
- .bar,#pop,#hov,#findBtn,#toast,#netNote,.ov{display:none!important}
+ .bar,#pop,#hov,#findBtn,#toast,#netNote,.ov,#hwBox{display:none!important}
  #wrap{overflow:visible;height:auto}
  #board{background:#fff!important}
  .grip,.del,.rs,.cap button{display:none!important}
@@ -69,7 +69,7 @@ button,input{font:inherit}
 <header class="bar">
   <div class="brand">Gilgamesh</div>
   <div class="grp" id="tools">
-    <button data-tool="move" class="on" data-tip="Move and select" aria-label="Move and select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button><button data-tool="text" data-tip="Text box" aria-label="Text box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><path d="M8 8.5h8"/><path d="M12 8.5v8"/><path d="M10.5 16.5h3"/></svg></button><button data-tool="pen" data-tip="Pen" aria-label="Pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.98-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg></button><button data-tool="hl" data-tip="Highlighter" aria-label="Highlighter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button><button data-tool="eraser" data-tip="Eraser" aria-label="Eraser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button><button data-tool="arrow" data-tip="Arrow" aria-label="Arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><path d="M9 5h10v10"/></svg></button><button data-tool="line" data-tip="Line" aria-label="Line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/></svg></button><button data-tool="rect" data-tip="Box" aria-label="Box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/></svg></button><button data-tool="oval" data-tip="Oval" aria-label="Oval"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="7"/></svg></button>
+    <button data-tool="move" class="on" data-tip="Move and select" aria-label="Move and select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button><button data-tool="text" data-tip="Text box" aria-label="Text box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><path d="M8 8.5h8"/><path d="M12 8.5v8"/><path d="M10.5 16.5h3"/></svg></button><button data-tool="pen" data-tip="Pen" aria-label="Pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.98-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg></button><button data-tool="hl" data-tip="Highlighter" aria-label="Highlighter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button><button data-tool="eraser" data-tip="Eraser" aria-label="Eraser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button><button data-tool="arrow" data-tip="Arrow" aria-label="Arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><path d="M9 5h10v10"/></svg></button><button data-tool="line" data-tip="Line" aria-label="Line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/></svg></button><button data-tool="rect" data-tip="Box" aria-label="Box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/></svg></button><button data-tool="oval" data-tip="Oval" aria-label="Oval"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="7"/></svg></button><button data-tool="read" data-tip="Read my writing" aria-label="Read my writing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4a1 1 0 0 1 1-1h3"/><path d="M17 3h3a1 1 0 0 1 1 1v3"/><path d="M21 17v3a1 1 0 0 1-1 1h-3"/><path d="M7 21H4a1 1 0 0 1-1-1v-3"/><path d="M7 14c1.2-3 2.2-5 3-5s.4 5 1.4 5 1.8-4 2.8-4 .6 3 1.6 3 1.2-1 1.2-1"/></svg></button>
     <div class="menu" hidden><button id="orgBtn" data-tip="Graphic organizers" aria-label="Graphic organizers"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="18" height="7.5" rx="1.5"/></svg><span class="car">▾</span></button><div class="drop" id="orgDrop" hidden></div></div>
   </div>
   <div class="grp" id="colors"></div>
@@ -211,6 +211,18 @@ a.term:hover{background:#ffe27a}
 .dlg .row{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .dlg .sw{padding:0;margin-top:14px}
 @media(max-width:600px){.dlg form{grid-template-columns:1fr}}
+#hwBox{position:absolute;border:3px dashed var(--bl);background:#1f5fbf14;border-radius:6px;pointer-events:none;z-index:5}
+#ink g.hwsel .vis{filter:drop-shadow(0 0 5px #1f5fbf) drop-shadow(0 0 2px #1f5fbf)}
+body.t-read #ink{cursor:crosshair}
+.hwc{display:flex;flex-direction:column;gap:8px;margin:12px 0 16px}
+.hwc button{min-height:52px;text-align:left;padding:8px 14px;border-radius:10px;border:2px solid #cbc6b6;background:#fff;font-size:22px;cursor:pointer;color:var(--ink)}
+.hwc button:hover{border-color:var(--bl)}
+.hwc button.on{border-color:var(--bl);background:#eef3fb;box-shadow:0 0 0 3px #1f5fbf33;font-weight:700}
+.hwc small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+#hwTxt{width:100%;font-size:20px}
+.hwmode{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.hwmode label{display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer}
+.hwmode input{width:20px;height:20px;accent-color:var(--bl)}
 </style>
 <div id="hov" hidden><img alt=""><b></b><small></small></div>
 <div id="netNote" hidden><span>Gilgamesh can’t reach Wikipedia from here, so pictures and previews can’t load. Your links still work. If you’re viewing this inside Claude, download the file and open it in Chrome.</span><button type="button">OK</button></div>
@@ -236,6 +248,18 @@ a.term:hover{background:#ffe27a}
 <div class="ov" id="confOv" hidden><div class="dlg" role="dialog" style="width:min(460px,100%)">
   <h2 id="confT"></h2><p id="confM"></p>
   <div class="row"><button class="btn ghost" id="confNo">Cancel</button><button class="btn red" id="confYes"></button></div>
+</div></div>
+
+<div class="ov" id="hwOv" hidden><div class="dlg" role="dialog" aria-label="Read my writing" style="width:min(520px,100%)">
+  <h2>Is this what you wrote?</h2>
+  <p class="muted" style="color:var(--mut);margin:0">Tap the right one, or fix the spelling in the box.</p>
+  <div class="hwc" id="hwCands"></div>
+  <label class="f">Words to look up<input id="hwTxt" type="text" autocomplete="off" spellcheck="true"></label>
+  <div class="hwmode" role="radiogroup" aria-label="What to do with the handwriting">
+    <label><input type="radio" name="hwMode" value="keep"> Keep my handwriting and add the link under it</label>
+    <label><input type="radio" name="hwMode" value="type"> Change my handwriting into typed text</label>
+  </div>
+  <div class="row"><button class="btn ghost" id="hwNo" type="button">Cancel</button><button class="btn" id="hwYes" type="button">Look it up</button></div>
 </div></div>
 
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -700,6 +724,7 @@ wrap.addEventListener('pointerdown',e=>{
   startDrag(e,'pan',null,p);return;
  }
  blurEd();select(null);e.preventDefault();
+ if(tool==='read'){hwClear();const b=document.createElement('div');b.id='hwBox';board.append(b);drag={k:'read',sx:p.x,sy:p.y,box:b};hwBoxAt(b,p.x,p.y,p.x,p.y);cap(e);return}
  if(tool==='eraser'){snap();drag={k:'erase',n:0};cap(e);eraseAt(e);return}
  if(tool==='pen'||tool==='hl'){snap();const hl=tool==='hl';const it=addItem({type:'ink',x:R(p.x),y:R(p.y),pts:[[0,0]],color:hl&&color==='#1d2433'?'#f5c400':color,width:hl?26:5,op:hl?0.38:0});drag={k:'ink',it};cap(e);return}
  if(tool==='arrow'||tool==='line'){snap();const it=addItem({type:tool,x:R(p.x),y:R(p.y),x2:0,y2:0,color,width:5});drag={k:'line',it};cap(e);return}
@@ -722,12 +747,14 @@ wrap.addEventListener('pointermove',e=>{
   case 'line':it.x2=R(p.x-it.x);it.y2=R(p.y-it.y);fillStroke(elOf(it.id),it);break;
   case 'shape':it.x=R(Math.min(p.x,d.sx));it.y=R(Math.min(p.y,d.sy));it.w=R(Math.abs(p.x-d.sx));it.h=R(Math.abs(p.y-d.sy));place(it);size(it);break;
   case 'erase':eraseAt(e);break;
+  case 'read':hwBoxAt(d.box,d.sx,d.sy,p.x,p.y);break;
  }
 });
 function endDrag(){
  if(!drag)return;const d=drag;drag=null;
  if((d.k==='move'||d.k==='resize')&&!d.moved)undoS.pop();
  if(d.k==='erase'&&!d.n)undoS.pop();
+ if(d.k==='read'){const r=hwRect(d.box);d.box.remove();hwStart(r);return}
  if(d.k==='line'&&Math.hypot(d.it.x2,d.it.y2)<8){remove(d.it);undoS.pop()}
  if(d.k==='shape'){const it=d.it;if(it.w<30||it.h<30){it.w=280;it.h=150;place(it);size(it)}setTool('move');select(it);focusBody(it)}
  saveSoon();
@@ -897,7 +924,7 @@ findBtn.addEventListener('click',()=>{
 });
 
 /* ---------- toolbar ---------- */
-const DRAW=['pen','hl','eraser','arrow','line','rect','oval'];
+const DRAW=['pen','hl','eraser','arrow','line','rect','oval','read'];
 function setTool(t){
  tool=t;document.querySelectorAll('#tools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
  document.body.classList.toggle('drawing',DRAW.includes(t));
@@ -905,7 +932,7 @@ function setTool(t){
  if(DRAW.includes(t)){blurEd();select(null)}
 }
 document.querySelector('.bar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
-document.querySelectorAll('#tools [data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+document.querySelectorAll('#tools [data-tool]').forEach(b=>b.onclick=()=>{setTool(b.dataset.tool);if(b.dataset.tool==='read')toast('Drag a box around the words you wrote with the pen.')});
 $('#colors').innerHTML=COLORS.map(c=>`<button class="chip${c===color?' on':''}" data-c="${c}" style="background:${c}" title="Colour"></button>`).join('');
 $('#colors').addEventListener('click',e=>{
  const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;color=c;
@@ -1052,6 +1079,110 @@ $('#clearB').onclick=()=>{closeMenus();cache={};saveCache();toast('Saved lookups
 $('#clearCache').onclick=()=>{cache={};saveCache();toast('Saved lookups cleared. Words will be looked up fresh.')};
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.hidden=true}));
 
+/* ---------- read my writing (Google handwriting recognition) ---------- */
+const HW_URL='https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8';
+let hwJob=null;
+function hwBoxAt(b,x1,y1,x2,y2){Object.assign(b.style,{left:Math.min(x1,x2)+'px',top:Math.min(y1,y2)+'px',width:Math.abs(x2-x1)+'px',height:Math.abs(y2-y1)+'px'})}
+function hwRect(b){return{x:parseFloat(b.style.left)||0,y:parseFloat(b.style.top)||0,w:parseFloat(b.style.width)||0,h:parseFloat(b.style.height)||0}}
+function hwClear(){svg.querySelectorAll('g.hwsel').forEach(g=>g.classList.remove('hwsel'))}
+/* pen strokes (not highlighter) with at least half their points inside the box, in board coordinates */
+function hwStrokes(r){
+ return state.items.filter(it=>it.type==='ink'&&!(+it.op)&&it.pts&&it.pts.length).map(it=>{
+  const abs=it.pts.map(q=>[it.x+q[0],it.y+q[1]]);
+  const inside=abs.filter(([x,y])=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h).length;
+  if(inside<abs.length/2)return null;
+  const xs=abs.map(q=>q[0]),ys=abs.map(q=>q[1]);
+  return{it,abs,x1:Math.min(...xs),x2:Math.max(...xs),y1:Math.min(...ys),y2:Math.max(...ys)};
+ }).filter(Boolean);
+}
+/* group strokes into lines of writing: tall strokes set the lines, small ones (dots, crosses) join the nearest */
+function hwLines(strokes){
+ const lines=[],hs=strokes.map(s=>s.y2-s.y1).sort((a,b)=>a-b),med=hs[hs.length>>1]||1;
+ [...strokes].sort((a,b)=>(b.y2-b.y1)-(a.y2-a.y1)).forEach(s=>{
+  const cy=(s.y1+s.y2)/2;let best=null,bd=Infinity;
+  lines.forEach(L=>{const h=L.y2-L.y1,pad=Math.max(h*0.35,12);if(cy>=L.y1-pad&&cy<=L.y2+pad){const dd=Math.abs(cy-(L.y1+L.y2)/2);if(dd<bd){bd=dd;best=L}}});
+  if(!best&&lines.length&&(s.y2-s.y1)<med*0.5){lines.forEach(L=>{const dd=cy<L.y1?L.y1-cy:cy>L.y2?cy-L.y2:0;if(dd<=Math.max(L.y2-L.y1,20)*1.6&&dd<bd){bd=dd;best=L}})}
+  if(best){best.s.push(s);best.y1=Math.min(best.y1,s.y1);best.y2=Math.max(best.y2,s.y2);best.x1=Math.min(best.x1,s.x1);best.x2=Math.max(best.x2,s.x2)}
+  else lines.push({s:[s],x1:s.x1,x2:s.x2,y1:s.y1,y2:s.y2});
+ });
+ lines.forEach(L=>L.s.sort((a,b)=>state.items.indexOf(a.it)-state.items.indexOf(b.it)));
+ return lines.sort((a,b)=>a.y1-b.y1);
+}
+async function hwRecognize(lines){
+ const requests=lines.map(L=>{
+  let t=0;
+  const ink=L.s.map(s=>{const xs=[],ys=[],ts=[];s.abs.forEach(([x,y])=>{xs.push(R(x-L.x1));ys.push(R(y-L.y1));ts.push(t+=12)});t+=150;return[xs,ys,ts]});
+  return{writing_guide:{writing_area_width:R(L.x2-L.x1)+20,writing_area_height:R(L.y2-L.y1)+20},ink,language:'en'};
+ });
+ const r=await fetch(HW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({options:'enable_pre_space',requests})});
+ if(!r.ok)throw new Error('net');
+ const j=await r.json();
+ if(!Array.isArray(j)||j[0]!=='SUCCESS'||!Array.isArray(j[1]))throw new Error('bad');
+ const per=j[1].map(x=>(x&&Array.isArray(x[1])?x[1]:[]).map(c=>String(c).replace(/\s+/g,' ').trim()).filter(Boolean));
+ if(per.some(c=>!c.length))return[];
+ const out=[];
+ for(let i=0;i<6;i++){const g=per.map(c=>c[i]||c[0]).join(' ');if(!out.includes(g))out.push(g)}
+ return out;
+}
+async function hwStart(r){
+ if(r.w<12||r.h<12){toast('Drag a box around your handwriting first.');return}
+ const strokes=hwStrokes(r);
+ if(!strokes.length){toast('No pen writing found in that box. Write with the pen, then drag a box around it.');return}
+ strokes.forEach(s=>{const g=elOf(s.it.id);if(g)g.classList.add('hwsel')});
+ const lines=hwLines(strokes),job={strokes,lines};hwJob=job;
+ toast('Reading your writing…');
+ let cands=[];
+ try{cands=await hwRecognize(lines)}
+ catch(_){if(hwJob===job){hwJob=null;hwClear();toast("Gilgamesh couldn't reach the handwriting reader. Check the internet connection and try again.")}return}
+ if(hwJob!==job)return;
+ $('#toast').hidden=true;
+ if(!cands.length){hwJob=null;hwClear();toast("Couldn't read that writing. Try writing a little bigger and neater.");return}
+ hwAsk(job,cands);
+}
+function hwAsk(job,cands){
+ const box=$('#hwCands'),inp=$('#hwTxt');
+ box.innerHTML=cands.map((c,i)=>`<button type="button" data-i="${i}" class="${i?'':'on'}">${esc(c)}${i?'':'<small>Best guess</small>'}</button>`).join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));inp.value=cands[+b.dataset.i];inp.focus()});
+ inp.value=cands[0];
+ const mode=settings.hwMode==='type'?'type':'keep';
+ document.querySelectorAll('input[name=hwMode]').forEach(x=>x.checked=x.value===mode);
+ $('#hwOv').hidden=false;
+ setTimeout(()=>{inp.focus();inp.select()},30);
+}
+function hwClose(){$('#hwTxt').blur();$('#hwOv').hidden=true;hwJob=null;hwClear();setTool('move')}
+$('#hwNo').onclick=hwClose;
+$('#hwOv').addEventListener('click',e=>{if(e.target.id==='hwOv')hwClose()});
+$('#hwTxt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hwConfirm()}});
+$('#hwYes').onclick=()=>hwConfirm();
+function hwConfirm(){
+ const job=hwJob,txt=$('#hwTxt').value.replace(/\s+/g,' ').trim();
+ if(!job)return;
+ if(!txt){$('#hwTxt').focus();toast('Type the words to look up, or press Cancel.');return}
+ const mode=(document.querySelector('input[name=hwMode]:checked')||{}).value==='type'?'type':'keep';
+ settings.hwMode=mode;saveSettings();
+ const S=job.strokes,x1=Math.min(...S.map(s=>s.x1)),y1=Math.min(...S.map(s=>s.y1)),x2=Math.max(...S.map(s=>s.x2)),y2=Math.max(...S.map(s=>s.y2));
+ const col=S[0].it.color||color;
+ hwJob=null;$('#hwTxt').blur();$('#hwOv').hidden=true;hwClear();
+ snap();
+ let it;
+ if(mode==='type'){
+  const lh=job.lines.reduce((a,L)=>a+(L.y2-L.y1),0)/job.lines.length;
+  const sz=SIZES.reduce((a,b)=>Math.abs(b-lh*0.75)<Math.abs(a-lh*0.75)?b:a);
+  S.forEach(s=>remove(s.it));
+  it=addItem({type:'text',x:R(clamp(x1,0,W-200)),y:R(clamp(y1-8,0,H-60)),w:R(Math.max(260,x2-x1+60)),html:'',size:sz,color:col});
+ }else{
+  it=addItem({type:'text',x:R(clamp(x1,0,W-200)),y:R(clamp(y2+14,0,H-60)),w:R(Math.max(260,x2-x1+40)),html:'',size:24,color:col});
+ }
+ const itEl=elOf(it.id),body=itEl.querySelector('.body'),k=norm(txt);
+ body.append(makeLink(k,txt,TERMS.get(k)||null));
+ sync(itEl);setTool('move');saveSoon();
+ toast(`Looking up “${txt}”…`);
+ resolveSafe(k).then(info=>{
+  if(!info){if(!netFail)toast(`Wikipedia has no exact page for “${txt}”. Click the link to search.`);return}
+  applyInfo(k,info);if(settings.pics)autoPic(info,k,elOf(it.id),true);
+ });
+}
+
 /* toast */
 let toastT;
 function toast(msg,act,fn){
@@ -1063,7 +1194,7 @@ function toast(msg,act,fn){
 /* keyboard */
 document.addEventListener('keydown',e=>{
  const tgt=e.target,ed=tgt&&tgt.closest&&tgt.closest('[contenteditable="true"],input,textarea');
- if(e.key==='Escape'){hidePop();closeMenus();document.querySelectorAll('.ov').forEach(o=>o.hidden=true);if(ed&&ed.isContentEditable)ed.blur();select(null);return}
+ if(e.key==='Escape'){hwClear();hidePop();closeMenus();document.querySelectorAll('.ov').forEach(o=>o.hidden=true);if(ed&&ed.isContentEditable)ed.blur();select(null);return}
  if(ed)return;
  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
